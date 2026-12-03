@@ -12,7 +12,7 @@ import { toast } from "sonner";
 
 import { type Category, categoryInfo } from "@/features/catalog/categories";
 import { useProduct } from "@/features/catalog/hooks";
-import { type Theme, THEMES } from "@/features/catalog/themes";
+import { type Theme, THEMES, themeCard } from "@/features/catalog/themes";
 import { useStartCreation } from "@/features/creations/hooks";
 import { messageOf } from "@eumini/web-core/lib/errors";
 
@@ -137,7 +137,14 @@ export function PromptStep({ category }: { category: Category }) {
         </div>
 
         {/* Os temas aparecem depois da foto: primeiro a foto, depois o tema, depois o Gerar. */}
-        {photo && <ThemePicker noThemeImage={info.image} value={theme} onChange={setTheme} />}
+        {photo && (
+          <ThemePicker
+            category={category}
+            defaultImage={info.image}
+            value={theme}
+            onChange={setTheme}
+          />
+        )}
 
         <Button
           type="submit"
@@ -155,17 +162,25 @@ export function PromptStep({ category }: { category: Category }) {
   );
 }
 
-/** Tema opcional, abaixo da foto, depois que ela é enviada. "Sem tema" mostra a miniatura da categoria. */
+/**
+ * Tema opcional, abaixo da foto, depois que ela é enviada. Cada card mostra o tema na categoria
+ * da página; "Padrão" (sem tema) mostra a miniatura da própria categoria.
+ */
 function ThemePicker({
-  noThemeImage,
+  category,
+  defaultImage,
   value,
   onChange,
 }: {
-  noThemeImage: string;
+  category: Category;
+  defaultImage: string;
   value: Theme | null;
   onChange: (theme: Theme | null) => void;
 }) {
-  const options = [{ id: null, label: "Sem tema", image: noThemeImage }, ...THEMES];
+  const options = [
+    { id: null, label: "Padrão", image: defaultImage },
+    ...THEMES.map((theme) => themeCard(theme, category)),
+  ];
   return (
     <fieldset>
       <legend className="mb-2 text-center text-sm font-medium">Escolha um tema</legend>

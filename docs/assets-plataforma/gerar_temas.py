@@ -30,11 +30,9 @@ from gerar_categorias import P  # noqa: E402
 VERSAO = 1
 SAIDA = BASE / "temas"
 GERACAO = SAIDA / "geracao"
-# Tema -> variações de `categorias/geracao` usadas como foto de entrada.
-VARIACOES = {
-    "christmas": ["pet-1", "couple-1"],
-    "gta6": ["person-1", "person-2"],
-}
+TEMAS = ["christmas", "gta6"]
+# Variação de `categorias/geracao` que virou a miniatura de cada categoria (o card "Padrão").
+VARIACOES = ["person-1", "pet-1", "couple-1", "person_pet-1"]
 
 
 def rodar(tema: str, variacao: str) -> dict:
@@ -42,10 +40,14 @@ def rodar(tema: str, variacao: str) -> dict:
     categoria = variacao.rsplit("-", 1)[0]
     prompt = P.photo_prompt(category=categoria, theme=tema)
     resultado = {"id": vid, "tema": tema, "categoria": categoria, "prompt": prompt}
+    destino = GERACAO / f"{vid}.png"
+    if destino.exists():
+        print(f"--  {vid:<22} já gerada")
+        return {**resultado, "reaproveitada": True}
     try:
         foto = (G.GERACAO / f"{variacao}-foto.png").read_bytes()
         mini, modelo, custo = G.gerar_com_reserva(prompt, G.para_png(foto))
-        (GERACAO / f"{vid}.png").write_bytes(mini)
+        destino.write_bytes(mini)
         resultado.update(modelo=modelo, custo_usd=custo)
         print(f"ok  {vid:<22} {modelo}")
     except Exception as exc:  # noqa: BLE001
@@ -56,21 +58,24 @@ def rodar(tema: str, variacao: str) -> dict:
 
 def folha(resultados: list[dict]) -> None:
     lado = 300
-    img = Image.new("RGB", (len(resultados) * lado, lado + 28), "white")
+    cols = len(VARIACOES)
+    linhas = (len(resultados) + cols - 1) // cols
+    img = Image.new("RGB", (cols * lado, linhas * (lado + 28)), "white")
     d = ImageDraw.Draw(img)
     for i, r in enumerate(resultados):
+        x, y = (i % cols) * lado, (i // cols) * (lado + 28)
         arquivo = GERACAO / f"{r['id']}.png"
         if arquivo.exists():
             im = Image.open(arquivo).convert("RGB")
             im.thumbnail((lado - 6, lado - 6))
-            img.paste(im, (i * lado + (lado - im.width) // 2, 26))
-        d.text((i * lado + 6, 6), r["id"], fill="black")
+            img.paste(im, (x + (lado - im.width) // 2, y + 26))
+        d.text((x + 6, y + 6), r["id"], fill="black")
     img.save(GERACAO / "folha.jpg", quality=85)
 
 
 def gerar() -> None:
     GERACAO.mkdir(parents=True, exist_ok=True)
-    tarefas = [(tema, v) for tema, variacoes in VARIACOES.items() for v in variacoes]
+    tarefas = [(tema, v) for tema in TEMAS for v in VARIACOES]
     with ThreadPoolExecutor(3) as pool:
         resultados = list(pool.map(lambda t: rodar(*t), tarefas))
     resumo = {
@@ -87,16 +92,17 @@ def gerar() -> None:
     print(json.dumps(resumo, ensure_ascii=False, indent=1))
 
 
-def finalizar(escolhas: list[str]) -> None:
-    for vid in escolhas:
-        tema = vid.split("-", 1)[0]
-        if tema not in VARIACOES:
-            raise SystemExit(f"tema desconhecido em {vid}")
-        im = G.recortar(Image.open(GERACAO / f"{vid}.png"))
-        im = im.resize((G.LADO_FINAL, G.LADO_FINAL), Image.LANCZOS)
-        destino = SAIDA / f"{tema}-v{VERSAO}.webp"
-        im.save(destino, "WEBP", quality=88, method=6)
-        print(f"{vid} -> {destino.relative_to(G.RAIZ)} ({destino.stat().st_size // 1024} KB)")
+def finalizar() -> None:
+    for tema in TEMAS:
+        for variacao in VARIACOES:
+            vid = f"{tema}-{variacao}"
+            categoria = variacao.rsplit("-", 1)[0]
+            im = G.recortar(Image.open(GERACAO / f"{vid}.png"))
+            im = im.resize((G.LADO_FINAL, G.LADO_FINAL), Image.LANCZOS)
+            destino = SAIDA / f"{tema}-{categoria}-v{VERSAO}.webp"
+            im.save(destino, "WEBP", quality=88, method=6)
+            tamanho = destino.stat().st_size // 1024
+            print(f"{vid} -> {destino.relative_to(G.RAIZ)} ({tamanho} KB)")
 
 
 if __name__ == "__main__":
@@ -105,4 +111,4 @@ if __name__ == "__main__":
     if sys.argv[1] == "gerar":
         gerar()
     else:
-        finalizar(sys.argv[2:])
+        finalizar()

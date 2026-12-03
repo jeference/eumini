@@ -44,17 +44,17 @@ O bucket é o mesmo em todos os ambientes, então não há nada a fazer no lanç
 
 | | |
 |---|---|
-| **Data** | 25/11/2026 |
-| **Onde aparecem** | Nos cards de tema, que aparecem abaixo da foto depois que ela é enviada, na página da categoria (`PromptStep`). "Sem tema" usa a miniatura da própria categoria |
-| **Arquivos** | `temas/<tema>-v1.webp`, 256 px, enviados para `themes/` do bucket |
-| **Escolhidas** | `christmas-pet-1` e `gta6-person-2` |
-| **Custo** | US$ 0,09 pelas 4 variações |
+| **Data** | 03/12/2026 (a primeira versão, de 25/11, tinha uma imagem só por tema) |
+| **Onde aparecem** | Nos cards de tema, que aparecem abaixo da foto depois que ela é enviada, na página da categoria (`PromptStep`). Cada card mostra o tema na categoria da página; "Padrão" (sem tema) usa a miniatura da própria categoria |
+| **Arquivos** | `temas/<tema>-<categoria>-v1.webp`, 256 px, 8 no total, enviados para `themes/` do bucket |
+| **Fotos de entrada** | As mesmas das miniaturas das categorias (`person-1`, `pet-1`, `couple-1`, `person_pet-1`), para o card do tema mostrar a mesma figura do card "Padrão" |
+| **Custo** | US$ 0,25 pelas 6 imagens novas; 3 vieram da rodada de 25/11. O casal do GTA caiu no modelo reserva, com fundo cinza, e foi refeito no principal |
 
-As fotos de entrada são as sintéticas das categorias (`categorias/geracao/<variação>-foto.png`), passadas pelo prompt de produção com o tema (versão `2026-11-25`). A folha está em [`temas/geracao/folha.jpg`](temas/geracao/folha.jpg). Para refazer, a partir da raiz:
+As fotos de entrada passam pelo prompt de produção com o tema (versão `2026-11-25`). A folha está em [`temas/geracao/folha.jpg`](temas/geracao/folha.jpg). Para refazer, a partir da raiz (o `gerar` pula as imagens que já existem em `temas/geracao/`):
 
 ```
 apps/backend/.venv/Scripts/python.exe -I docs/assets-plataforma/gerar_temas.py gerar
-apps/backend/.venv/Scripts/python.exe -I docs/assets-plataforma/gerar_temas.py finalizar christmas-pet-1 gta6-person-2
+apps/backend/.venv/Scripts/python.exe -I docs/assets-plataforma/gerar_temas.py finalizar
 ```
 
-Um tema novo precisa de uma entrada em `VARIACOES` no script e em `THEMES` (`apps/web/consumer/src/features/catalog/themes.ts`). Trocar uma imagem segue o mesmo caminho das categorias: nova versão, nome novo e `provision_s3.py --upload-assets`.
+Um tema novo precisa de uma entrada em `TEMAS` no script e em `THEMES` (`apps/web/consumer/src/features/catalog/themes.ts`). Trocar uma imagem segue o mesmo caminho das categorias: nova versão, nome novo e `provision_s3.py --upload-assets`.
