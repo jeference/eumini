@@ -72,6 +72,19 @@ def test_theme_never_arms_the_pet():
     assert "pistol" not in prompts.photo_prompt(category=Category.PET, theme=Theme.GTA6)
 
 
+@pytest.mark.parametrize("category", list(Category))
+def test_only_gta6_puts_its_logo_on_the_base(category):
+    gta6 = prompts.photo_prompt(category=category, theme=Theme.GTA6)
+    assert '"grand theft auto"' in gta6
+    assert "any text other than the logo" in gta6
+    for prompt in (
+        prompts.photo_prompt(category=category),
+        prompts.photo_prompt(category=category, theme=Theme.CHRISTMAS),
+    ):
+        assert "logo" not in prompt.replace("prints, patterns, stripes or logos", "")
+        assert "or any text." in prompt
+
+
 def test_unknown_theme_is_rejected():
     with pytest.raises(ValueError):
         prompts.photo_prompt(category=Category.PERSON, theme="halloween")

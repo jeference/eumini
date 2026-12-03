@@ -46,15 +46,15 @@ O bucket é o mesmo em todos os ambientes, então não há nada a fazer no lanç
 |---|---|
 | **Data** | 03/12/2026 (a primeira versão, de 25/11, tinha uma imagem só por tema) |
 | **Onde aparecem** | Nos cards de tema, que aparecem abaixo da foto depois que ela é enviada, na página da categoria (`PromptStep`). Cada card mostra o tema na categoria da página; "Padrão" (sem tema) usa a miniatura da própria categoria |
-| **Arquivos** | `temas/<tema>-<categoria>-v1.webp`, 256 px, 8 no total, enviados para `themes/` do bucket |
+| **Arquivos** | `temas/<tema>-<categoria>-v<versão>.webp`, 256 px, 8 no total, enviados para `themes/` do bucket. Natal está na v1; GTA VI na v2, com a logo na base (03/12) |
 | **Fotos de entrada** | As mesmas das miniaturas das categorias (`person-1`, `pet-1`, `couple-1`, `person_pet-1`), para o card do tema mostrar a mesma figura do card "Padrão" |
-| **Custo** | US$ 0,25 pelas 6 imagens novas; 3 vieram da rodada de 25/11. O casal do GTA caiu no modelo reserva, com fundo cinza, e foi refeito no principal |
+| **Custo** | Natal: US$ 0,04 pelas 2 imagens novas, mais 2 da rodada de 25/11. GTA VI v2: US$ 0,10 pelas 4 |
 
-As fotos de entrada passam pelo prompt de produção com o tema (versão `2026-11-25`). A folha está em [`temas/geracao/folha.jpg`](temas/geracao/folha.jpg). Para refazer, a partir da raiz (o `gerar` pula as imagens que já existem em `temas/geracao/`):
+As fotos de entrada passam pelo prompt de produção com o tema (versão `2026-11-25`). A folha está em [`temas/geracao/folha.jpg`](temas/geracao/folha.jpg), e o prompt de cada imagem, com a versão, em `temas/geracao/resultado.json`. Para refazer, a partir da raiz (o `gerar` pula as imagens que já existem em `temas/geracao/`):
 
 ```
 apps/backend/.venv/Scripts/python.exe -I docs/assets-plataforma/gerar_temas.py gerar
 apps/backend/.venv/Scripts/python.exe -I docs/assets-plataforma/gerar_temas.py finalizar
 ```
 
-Um tema novo precisa de uma entrada em `TEMAS` no script e em `THEMES` (`apps/web/consumer/src/features/catalog/themes.ts`). Trocar uma imagem segue o mesmo caminho das categorias: nova versão, nome novo e `provision_s3.py --upload-assets`.
+Um tema novo precisa de uma entrada em `VERSOES` no script, em `IMAGE_VERSION` e em `THEMES` (`apps/web/consumer/src/features/catalog/themes.ts`). Trocar as imagens de um tema: tirar as PNGs dele de `temas/geracao/`, subir a versão em `VERSOES` (script) e em `IMAGE_VERSION` (`themes.ts`), rodar `gerar` e `finalizar`, e `provision_s3.py --upload-assets`.

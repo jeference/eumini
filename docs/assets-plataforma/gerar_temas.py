@@ -27,23 +27,37 @@ sys.path.insert(0, str(BASE))
 import gerar_categorias as G  # noqa: E402  (Runware, normalização e recorte)
 from gerar_categorias import P  # noqa: E402
 
-VERSAO = 1
+# Versão das miniaturas de cada tema. GTA VI v2: com a logo na base (03/12/2026).
+VERSOES = {"christmas": 1, "gta6": 2}
 SAIDA = BASE / "temas"
 GERACAO = SAIDA / "geracao"
-TEMAS = ["christmas", "gta6"]
+TEMAS = list(VERSOES)
 # Variação de `categorias/geracao` que virou a miniatura de cada categoria (o card "Padrão").
 VARIACOES = ["person-1", "pet-1", "couple-1", "person_pet-1"]
 
 
-def rodar(tema: str, variacao: str) -> dict:
+def anteriores() -> dict[str, dict]:
+    arquivo = GERACAO / "resultado.json"
+    if not arquivo.exists():
+        return {}
+    return {r["id"]: r for r in json.loads(arquivo.read_text(encoding="utf-8"))["resultados"]}
+
+
+def rodar(tema: str, variacao: str, anterior: dict | None = None) -> dict:
     vid = f"{tema}-{variacao}"
     categoria = variacao.rsplit("-", 1)[0]
     prompt = P.photo_prompt(category=categoria, theme=tema)
-    resultado = {"id": vid, "tema": tema, "categoria": categoria, "prompt": prompt}
+    resultado = {
+        "id": vid,
+        "tema": tema,
+        "categoria": categoria,
+        "prompt_version": P.PROMPT_VERSION,
+        "prompt": prompt,
+    }
     destino = GERACAO / f"{vid}.png"
     if destino.exists():
         print(f"--  {vid:<22} já gerada")
-        return {**resultado, "reaproveitada": True}
+        return anterior or {**resultado, "reaproveitada": True}
     try:
         foto = (G.GERACAO / f"{variacao}-foto.png").read_bytes()
         mini, modelo, custo = G.gerar_com_reserva(prompt, G.para_png(foto))
@@ -75,12 +89,13 @@ def folha(resultados: list[dict]) -> None:
 
 def gerar() -> None:
     GERACAO.mkdir(parents=True, exist_ok=True)
-    tarefas = [(tema, v) for tema in TEMAS for v in VARIACOES]
+    antes = anteriores()
+    tarefas = [(tema, v, antes.get(f"{tema}-{v}")) for tema in TEMAS for v in VARIACOES]
     with ThreadPoolExecutor(3) as pool:
         resultados = list(pool.map(lambda t: rodar(*t), tarefas))
     resumo = {
         "data": time.strftime("%Y-%m-%d"),
-        "prompt_version": P.PROMPT_VERSION,
+        "versoes": VERSOES,
         "geradas": sum("modelo" in r for r in resultados),
         "custo_total_usd": round(sum(r.get("custo_usd") or 0 for r in resultados), 4),
     }
@@ -99,7 +114,7 @@ def finalizar() -> None:
             categoria = variacao.rsplit("-", 1)[0]
             im = G.recortar(Image.open(GERACAO / f"{vid}.png"))
             im = im.resize((G.LADO_FINAL, G.LADO_FINAL), Image.LANCZOS)
-            destino = SAIDA / f"{tema}-{categoria}-v{VERSAO}.webp"
+            destino = SAIDA / f"{tema}-{categoria}-v{VERSOES[tema]}.webp"
             im.save(destino, "WEBP", quality=88, method=6)
             tamanho = destino.stat().st_size // 1024
             print(f"{vid} -> {destino.relative_to(G.RAIZ)} ({tamanho} KB)")

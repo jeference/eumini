@@ -8,7 +8,7 @@ Mudar um prompt exige rodar o teste de novo. Suba `PROMPT_VERSION` a cada mudan�
 from catalog.categories import Category
 from catalog.themes import Theme
 
-PROMPT_VERSION = "2026-11-25"
+PROMPT_VERSION = "2026-12-03"
 
 MAX_PRINT_COLORS = 4
 # Colors we have PLA filament for: name sent to the image model -> hex. Starting values
@@ -155,8 +155,8 @@ _COLOR_PLAN = {
 # --- Tema ---
 # Uma versão por categoria: o gorro no cachorro é diferente do gorro no casal. O tema só põe
 # acessórios e roupa, nunca pessoas ou animais (a classificação da versão mudaria a categoria),
-# e tudo fica grosso e encostado no corpo. Marcas e jogos não são citados: o modelo recusa
-# propriedade intelectual, então o prompt descreve o visual.
+# e tudo fica grosso e encostado no corpo. Marcas e jogos não são citados, fora o texto da logo do
+# GTA (abaixo): o modelo recusa propriedade intelectual, então o prompt descreve o visual.
 
 _SANTA_HAT = (
     "a red Santa Claus hat with a thick white fur band and a white pom-pom, fitted snugly on the "
@@ -268,6 +268,38 @@ _THEME_COLOR_PLAN = {
         ),
     },
 }
+# Logo do tema, em pé na frente da base (como os bonecos colecionáveis). O jogo é citado só no
+# texto da logo; o visual é descrito para o modelo não buscar as cores originais, que estouram
+# as quatro. As cores da logo são sempre cores que a figura já usa.
+_LOGO_SHAPE = (
+    "On the front edge of the base, to one side of the figure's feet, stands the theme's logo as "
+    "a small thick upright plaque, about a third of the figure's height, solidly attached to the "
+    "base: a chunky Roman numeral VI whose two letters are filled with carved palm trees, "
+    'with the words "grand theft auto" stacked on three lines in front of it, in bold rounded '
+    "lowercase letters with a thick outline. The logo is part of the figurine, sculpted in relief "
+    "with no thin parts, and its letters must be spelled exactly."
+)
+_THEME_LOGO = {
+    Theme.GTA6: {
+        Category.PERSON: (
+            f"{_LOGO_SHAPE} The logo reuses the figurine's colors only: pink for the VI, black for "
+            "the palm trees and outlines, and white for the words."
+        ),
+        Category.PET: (
+            f"{_LOGO_SHAPE} The logo reuses the figurine's colors only: pink for the VI, black for "
+            "the palm trees and outlines, and the lightest of the animal's colors for the words."
+        ),
+        Category.COUPLE: (
+            f"{_LOGO_SHAPE} The logo reuses the figurine's colors only: purple for the VI, pink "
+            "for the palm trees, black for the outlines, and the skin color for the words."
+        ),
+        Category.PERSON_PET: (
+            f"{_LOGO_SHAPE} The logo reuses the figurine's colors only: pink for the VI, black for "
+            "the palm trees and outlines, and the lightest of the remaining colors for the words."
+        ),
+    },
+}
+
 _COLOR_PLAN_END_WITH_THEME = (
     " Do not add any person, animal or object that is not in the reference, apart from the "
     "theme's accessories."
@@ -281,16 +313,21 @@ _EDIT = "{instruction}. Keep everything else exactly the same, on a plain white 
 def photo_prompt(*, category: str, theme: str = "") -> str:
     """A foto do cliente vira a imagem da figura na categoria detectada, com o tema, se houver."""
     category = Category(category)
+    color_rule, frame, plan_start = _COLOR_RULE, _FRAME, _COLOR_PLAN_START
     if theme:
         theme = Theme(theme)
         style = _STYLE_WITH_THEME.replace("{theme}", _THEME[theme][category])
         color_plan = _THEME_COLOR_PLAN[theme][category] + _COLOR_PLAN_END_WITH_THEME
+        if logo := _THEME_LOGO.get(theme, {}).get(category):
+            # A logo é o único texto e a única estampa permitidos.
+            color_rule = color_rule.replace("or any text.", "or any text other than the logo.")
+            plan_start = plan_start.replace("or logos.", "or logos other than the theme's logo.")
+            frame = f"{frame} {logo}"
     else:
         style = _STYLE
         color_plan = _COLOR_PLAN[category] + _COLOR_PLAN_END
     return (
-        f"{_COLOR_RULE}{style} {_CATEGORY[category]} {_PRINT_RULES} {_FRAME}"
-        f"{_COLOR_PLAN_START}{color_plan}"
+        f"{color_rule}{style} {_CATEGORY[category]} {_PRINT_RULES} {frame}{plan_start}{color_plan}"
     )
 
 
