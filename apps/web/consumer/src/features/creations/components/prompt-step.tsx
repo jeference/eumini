@@ -127,9 +127,6 @@ export function PromptStep({ category }: { category: Category }) {
               onRemove={() => setPhoto(null)}
             />
           </div>
-          {/* Os temas aparecem depois da foto: primeiro a foto, depois o tema, depois o Gerar. */}
-          {photo && <ThemePicker noThemeImage={info.image} value={theme} onChange={setTheme} />}
-
           {isDragging && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <span className="rounded-full bg-surface px-4 py-2 text-sm font-medium shadow-card">
@@ -138,6 +135,9 @@ export function PromptStep({ category }: { category: Category }) {
             </div>
           )}
         </div>
+
+        {/* Os temas aparecem depois da foto: primeiro a foto, depois o tema, depois o Gerar. */}
+        {photo && <ThemePicker noThemeImage={info.image} value={theme} onChange={setTheme} />}
 
         <Button
           type="submit"
