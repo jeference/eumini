@@ -610,7 +610,7 @@ apps/web/consumer/src/
 | Rota | Função |
 |---|---|
 | `/` | Início, com as quatro categorias logo na primeira dobra |
-| `/criar/[categoria]` | Página da categoria (`pessoa`, `pet`, `casal`, `pessoa-e-pet`), com exemplos, preço "a partir de" e o envio de foto. O tema é escolhido em cards abaixo da foto; temas podem ganhar rotas próprias sobre o mesmo componente |
+| `/criar/[categoria]` | Página da categoria (`pessoa`, `pet`, `casal`, `pessoa-e-pet`), com exemplos, preço "a partir de" e o envio de foto. O tema é escolhido em cards que aparecem abaixo da foto depois que ela é enviada; temas podem ganhar rotas próprias sobre o mesmo componente |
 | `/criacoes` | Minhas criações |
 | `/criacoes/[id]` | **Hub:** mostra a geração ou, com a imagem pronta, a compra ao lado dela |
 | `/carrinho`, `/checkout` | Carrinho e checkout. `?item=` limita o checkout a um item (Comprar agora). `?etapa=` guarda a etapa (dados, entrega, pagar) |

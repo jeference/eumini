@@ -125,7 +125,7 @@ Quem quer uma peça personalizada hoje precisa saber modelar em 3D, contratar um
 | # | Tela | O cliente faz | O sistema faz |
 |---|---|---|---|
 | 1 | **Início** | Escolhe a categoria: Pessoa, Pet, Casal ou Pessoa + Pet | Cria a sessão de visitante, se ainda não existir |
-| 2 | **Página da categoria** | Envia a foto e, se quiser, escolhe um tema abaixo dela | Mostra exemplos, tamanhos e o preço "a partir de" da categoria |
+| 2 | **Página da categoria** | Envia a foto; aí aparecem os temas, e ele escolhe um, se quiser, antes de gerar | Mostra exemplos, tamanhos e o preço "a partir de" da categoria |
 | 3 | **Lendo a foto** | Aguarda alguns segundos | Classifica a foto. Se a foto estiver fora das categorias, explica o motivo e o que fazer |
 | 4 | **Gerando imagem** | Aguarda | Mostra etapas e tempo decorrido. Pode recarregar sem perder a criação |
 | 5 | **Comprar** | Vê a imagem e, ao lado, escolhe tamanho e quantidade. Pode **Editar** a imagem antes | Mostra os tamanhos e preços da categoria e informa que a peça pode diferir da imagem. Mantém a criação salva |
@@ -419,7 +419,7 @@ Os demais itens têm ordem sugerida, a confirmar com os dados do MVP:
 
 ### Temas
 
-Um tema é aplicado à figura pelo cliente, como Natal: gorro de Papai Noel e cachecol no cachorro, no casal ou na pessoa. Ele é uma terceira camada, separada das outras duas. **No MVP já existem Natal e GTA VI**, escolhidos em cards abaixo da foto, na página da categoria; o envio não tem mais pedido em texto (25/11).
+Um tema é aplicado à figura pelo cliente, como Natal: gorro de Papai Noel e cachecol no cachorro, no casal ou na pessoa. Ele é uma terceira camada, separada das outras duas. **No MVP já existem Natal e GTA VI**, escolhidos em cards que aparecem abaixo da foto depois que ela é enviada, na página da categoria; o envio não tem mais pedido em texto (25/11).
 
 | Camada | Pergunta | Quem define | O que controla |
 |---|---|---|---|

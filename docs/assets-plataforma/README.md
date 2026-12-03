@@ -45,7 +45,7 @@ O bucket é o mesmo em todos os ambientes, então não há nada a fazer no lanç
 | | |
 |---|---|
 | **Data** | 25/11/2026 |
-| **Onde aparecem** | Nos cards de tema, abaixo da foto, na página da categoria (`PromptStep`). "Sem tema" usa a miniatura da própria categoria |
+| **Onde aparecem** | Nos cards de tema, que aparecem abaixo da foto depois que ela é enviada, na página da categoria (`PromptStep`). "Sem tema" usa a miniatura da própria categoria |
 | **Arquivos** | `temas/<tema>-v1.webp`, 256 px, enviados para `themes/` do bucket |
 | **Escolhidas** | `christmas-pet-1` e `gta6-person-2` |
 | **Custo** | US$ 0,09 pelas 4 variações |

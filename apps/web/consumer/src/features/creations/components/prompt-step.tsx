@@ -127,7 +127,8 @@ export function PromptStep({ category }: { category: Category }) {
               onRemove={() => setPhoto(null)}
             />
           </div>
-          <ThemePicker noThemeImage={info.image} value={theme} onChange={setTheme} />
+          {/* Os temas aparecem depois da foto: primeiro a foto, depois o tema, depois o Gerar. */}
+          {photo && <ThemePicker noThemeImage={info.image} value={theme} onChange={setTheme} />}
 
           {isDragging && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -154,7 +155,7 @@ export function PromptStep({ category }: { category: Category }) {
   );
 }
 
-/** Tema opcional, abaixo da foto. "Sem tema" mostra a miniatura da própria categoria. */
+/** Tema opcional, abaixo da foto, depois que ela é enviada. "Sem tema" mostra a miniatura da categoria. */
 function ThemePicker({
   noThemeImage,
   value,
