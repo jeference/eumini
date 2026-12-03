@@ -117,7 +117,7 @@ Nele, a equipe vê todos os pedidos, baixa a imagem e a foto de cada item, sobe 
 | RF-STF-10 | Tela **Hoje** com os grupos: a atribuir, sem 3MF, aguardando etiqueta, atrasados e com problema, cada um com contagem e ordenado pelo prazo | P0 |
 | RF-STF-11 | Listar todos os pedidos, com filtros por status, data, número, e-mail do cliente e parceiro | P0 |
 | RF-STF-12 | Detalhe do pedido: cliente (nome, e-mail, CPF mascarado), endereço, frete e prazo prometido, valores, cobranças e parceiro | P0 |
-| RF-STF-13 | Em cada item: imagem comprada, foto enviada, pedido de alteração do cliente, prompt final, categoria, tamanho, quantidade, 3MF e status | P0 |
+| RF-STF-13 | Em cada item: imagem comprada, foto enviada, tema, prompt final, categoria, tamanho, quantidade, 3MF e status | P0 |
 | RF-STF-14 | Histórico do pedido com todos os eventos (pagamento, atribuições, recusas, ações do parceiro, etiqueta, entrega), com ator e data | P0 |
 | RF-STF-15 | Mostrar a foto da peça pronta e os problemas reportados pelo parceiro | P0 |
 

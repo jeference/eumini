@@ -9,6 +9,7 @@ import { EmptyState } from "@eumini/ui/empty-state";
 import { Input, Textarea } from "@eumini/ui/input";
 import { Label } from "@eumini/ui/label";
 import { categoryLabel } from "@eumini/ui/lib/categories";
+import { themeLabel } from "@eumini/ui/lib/themes";
 import { formatBRL, formatCep, formatDate, formatDay } from "@eumini/ui/lib/format";
 import { ORDER_STATUS } from "@eumini/ui/lib/status";
 import { Skeleton } from "@eumini/ui/skeleton";
@@ -203,9 +204,9 @@ function ItemCard({
           {item.payout_cents !== null && (
             <p className="text-muted">Ganho do parceiro: {formatBRL(item.payout_cents)}</p>
           )}
-          {item.customer_text && (
+          {item.theme && (
             <p>
-              <span className="text-muted">Pedido do cliente:</span> {item.customer_text}
+              <span className="text-muted">Tema:</span> {themeLabel(item.theme)}
             </p>
           )}
           {item.prompt_text && (

@@ -2244,11 +2244,12 @@ components:
     CreationCreateRequest:
       type: object
       properties:
-        text:
-          type: string
-          maxLength: 1000
         requested_category:
           $ref: '#/components/schemas/CategoryEnum'
+        theme:
+          oneOf:
+          - $ref: '#/components/schemas/ThemeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
         photo:
           type: string
           format: binary
@@ -2280,9 +2281,11 @@ components:
           oneOf:
           - $ref: '#/components/schemas/RejectionReasonEnum'
           - $ref: '#/components/schemas/BlankEnum'
-        text:
-          type: string
+        theme:
           readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/ThemeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
         active_started_at:
           type: string
           format: date-time
@@ -2329,7 +2332,7 @@ components:
       - rejection_reason
       - requested_category
       - status
-      - text
+      - theme
       - versions
     CreationError:
       type: object
@@ -2357,9 +2360,11 @@ components:
           oneOf:
           - $ref: '#/components/schemas/CategoryEnum'
           - $ref: '#/components/schemas/BlankEnum'
-        text:
-          type: string
+        theme:
           readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/ThemeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
         thumbnail_url:
           type: string
           readOnly: true
@@ -2372,7 +2377,7 @@ components:
       - created_at
       - id
       - status
-      - text
+      - theme
       - thumbnail_url
     CreationStatusEnum:
       enum:
@@ -4208,11 +4213,13 @@ components:
           type: integer
         unit_price_cents:
           type: integer
-        customer_text:
-          type: string
-          readOnly: true
+        theme:
+          oneOf:
+          - $ref: '#/components/schemas/ThemeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
         prompt_text:
           type: string
+          readOnly: true
         job_status:
           $ref: '#/components/schemas/ProductionJobStatusEnum'
         payout_cents:
@@ -4225,7 +4232,6 @@ components:
           readOnly: true
       required:
       - category
-      - customer_text
       - files
       - id
       - image_url
@@ -4236,6 +4242,7 @@ components:
       - prompt_text
       - quantity
       - size_label
+      - theme
       - unit_price_cents
     StaffOrderDetail:
       type: object
@@ -4665,6 +4672,14 @@ components:
         * `shipped` - Postada
         * `cancelled` - Cancelada
         * `mixed` - Itens em etapas diferentes
+    ThemeEnum:
+      enum:
+      - christmas
+      - gta6
+      type: string
+      description: |-
+        * `christmas` - Natal
+        * `gta6` - GTA VI
     TokenPair:
       type: object
       properties:

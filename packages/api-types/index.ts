@@ -1279,8 +1279,8 @@ export interface components {
             orders: number;
         };
         CreationCreateRequest: {
-            text?: string;
             requested_category: components["schemas"]["CategoryEnum"];
+            theme?: components["schemas"]["ThemeEnum"] | components["schemas"]["BlankEnum"];
             /** Format: binary */
             photo: string;
         };
@@ -1291,7 +1291,7 @@ export interface components {
             readonly requested_category: components["schemas"]["CategoryEnum"];
             readonly category: components["schemas"]["CategoryEnum"] | components["schemas"]["BlankEnum"];
             readonly rejection_reason: components["schemas"]["RejectionReasonEnum"] | components["schemas"]["BlankEnum"];
-            readonly text: string;
+            readonly theme: components["schemas"]["ThemeEnum"] | components["schemas"]["BlankEnum"];
             /**
              * Format: date-time
              * @description Início da etapa em andamento: o tempo na tela sobrevive a recarregar a página.
@@ -1315,7 +1315,7 @@ export interface components {
             readonly id: string;
             readonly status: components["schemas"]["CreationStatusEnum"];
             readonly category: components["schemas"]["CategoryEnum"] | components["schemas"]["BlankEnum"];
-            readonly text: string;
+            readonly theme: components["schemas"]["ThemeEnum"] | components["schemas"]["BlankEnum"];
             readonly thumbnail_url: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -2057,8 +2057,8 @@ export interface components {
             longest_side_mm: number;
             quantity: number;
             unit_price_cents: number;
-            readonly customer_text: string;
-            prompt_text: string;
+            theme: components["schemas"]["ThemeEnum"] | components["schemas"]["BlankEnum"];
+            readonly prompt_text: string;
             job_status: components["schemas"]["ProductionJobStatusEnum"];
             payout_cents: number | null;
             readonly files: components["schemas"]["StaffFile"][];
@@ -2201,6 +2201,12 @@ export interface components {
          * @enum {string}
          */
         StageEnum: "none" | "unassigned" | "assigned" | "in_production" | "awaiting_label" | "to_post" | "shipped" | "cancelled" | "mixed";
+        /**
+         * @description * `christmas` - Natal
+         *     * `gta6` - GTA VI
+         * @enum {string}
+         */
+        ThemeEnum: "christmas" | "gta6";
         TokenPair: {
             access: string;
             refresh: string;

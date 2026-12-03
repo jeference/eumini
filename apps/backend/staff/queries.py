@@ -117,7 +117,12 @@ def get_order(order_id) -> Order:
 def order_jobs(order) -> list[ProductionJob]:
     return list(
         ProductionJob.objects.filter(order_item__order=order)
-        .select_related("order_item__version__asset", "order_item__creation__input", "partner")
+        .select_related(
+            "order_item__version__asset",
+            "order_item__version__task",
+            "order_item__creation__input",
+            "partner",
+        )
         .order_by("order_item__created_at")
     )
 

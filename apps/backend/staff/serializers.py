@@ -6,6 +6,7 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from audit.models import DomainEvent
+from catalog.themes import Theme
 from fulfillment import operations, services
 from fulfillment.models import Partner, PartnerPayout, ProductionJob
 from media import services as media
@@ -143,8 +144,10 @@ class StaffItemSerializer(serializers.Serializer):
     longest_side_mm = serializers.IntegerField(source="order_item.longest_side_mm")
     quantity = serializers.IntegerField(source="order_item.quantity")
     unit_price_cents = serializers.IntegerField(source="order_item.unit_price_cents")
-    customer_text = serializers.SerializerMethodField()
-    prompt_text = serializers.CharField(source="order_item.prompt_text")
+    theme = serializers.ChoiceField(
+        source="order_item.theme", choices=Theme.choices, allow_blank=True
+    )
+    prompt_text = serializers.SerializerMethodField()
     job_status = serializers.ChoiceField(source="status", choices=JobStatus.choices)
     payout_cents = serializers.IntegerField(allow_null=True)
     files = serializers.SerializerMethodField()
@@ -156,8 +159,10 @@ class StaffItemSerializer(serializers.Serializer):
         source = job.order_item.creation.input
         return media.signed_url(source.photo)
 
-    def get_customer_text(self, job) -> str:
-        return job.order_item.creation.input.text
+    def get_prompt_text(self, job) -> str:
+        # Prompt que gerou a imagem comprada: o da foto ou o da última edição.
+        task = job.order_item.version.task
+        return task.rendered_prompt if task else ""
 
     @extend_schema_field(StaffFileSerializer(many=True))
     def get_files(self, job):
