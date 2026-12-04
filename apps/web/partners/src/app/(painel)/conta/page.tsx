@@ -8,7 +8,7 @@ import { useSession } from "@eumini/web-core/session";
 
 import { usePartnerMe } from "@/features/account/hooks";
 
-const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "";
+const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "contato@eumini.com";
 
 export default function AccountPage() {
   const { data: partner } = usePartnerMe();

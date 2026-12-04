@@ -5,7 +5,7 @@ import { LegalPage } from "@/components/legal-page";
 
 export const metadata: Metadata = { title: "Ajuda" };
 
-const CONTACT = process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "contato@eumini.example";
+const CONTACT = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "contato@eumini.com";
 
 export default function HelpPage() {
   return (

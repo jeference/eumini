@@ -83,7 +83,7 @@ services:
       dockerfile: apps/web/consumer/Dockerfile
       args:
         NEXT_PUBLIC_API_URL: http://web:8000
-        NEXT_PUBLIC_SUPPORT_EMAIL: ${NEXT_PUBLIC_SUPPORT_EMAIL:-}
+        NEXT_PUBLIC_SUPPORT_EMAIL: ${NEXT_PUBLIC_SUPPORT_EMAIL:-contato@eumini.com}
         NEXT_PUBLIC_ABACATEPAY_PUBLIC_KEY: ${NEXT_PUBLIC_ABACATEPAY_PUBLIC_KEY:-}
     depends_on:
       web: { condition: service_healthy }
@@ -99,7 +99,7 @@ services:
       dockerfile: apps/web/partners/Dockerfile
       args:
         NEXT_PUBLIC_API_URL: http://web:8000
-        NEXT_PUBLIC_SUPPORT_EMAIL: ${NEXT_PUBLIC_SUPPORT_EMAIL:-}
+        NEXT_PUBLIC_SUPPORT_EMAIL: ${NEXT_PUBLIC_SUPPORT_EMAIL:-contato@eumini.com}
     depends_on:
       web: { condition: service_healthy }
     restart: unless-stopped
@@ -114,7 +114,7 @@ services:
       dockerfile: apps/web/staff/Dockerfile
       args:
         NEXT_PUBLIC_API_URL: http://web:8000
-        NEXT_PUBLIC_SUPPORT_EMAIL: ${NEXT_PUBLIC_SUPPORT_EMAIL:-}
+        NEXT_PUBLIC_SUPPORT_EMAIL: ${NEXT_PUBLIC_SUPPORT_EMAIL:-contato@eumini.com}
     depends_on:
       web: { condition: service_healthy }
     restart: unless-stopped
